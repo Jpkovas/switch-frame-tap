@@ -836,8 +836,9 @@ static void prefs_load_volume(void)
 static void prefs_load_pad(void)
 {
     char path[1024], line[256];
-    prefs_path(path, sizeof(path));
-    FILE *f = fopen(path, "r");
+    const char *fixture = getenv("SFT_PAD_TEST_INI");
+    if (!fixture) prefs_path(path, sizeof(path));
+    FILE *f = fopen(fixture ? fixture : path, "r");
     if (!f) return;
     while (fgets(line, sizeof(line), f)) pad_prefs_load(line);
     fclose(f);
