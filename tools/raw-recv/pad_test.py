@@ -18,17 +18,18 @@ ON_SECS, TOTAL = 2.8, 4.3
 def run(ini):
     """one raw-view against one fake console; ini = the viewer.ini text it starts with (None: no file)"""
     data = tempfile.mkdtemp(prefix="sft-padtest-")
+    # SDL's preferences folder is platform-specific. Even the defaults run must
+    # use this temporary path so it cannot pick up the user's own bindings.
+    fixture = os.path.join(data, "viewer.ini")
     if ini is not None:
-        d = os.path.join(data, "switch-frame-tap", "viewer")
-        os.makedirs(d)
-        with open(os.path.join(d, "viewer.ini"), "w") as f:
+        with open(fixture, "w") as f:
             f.write(ini)
     ls = socket.socket()
     ls.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
     ls.bind(("127.0.0.1", 9950))
     ls.listen(1)
     env = dict(os.environ, SDL_VIDEODRIVER="dummy", SDL_RENDER_DRIVER="software", SDL_AUDIODRIVER="dummy",
-               XDG_DATA_HOME=data, XDG_CONFIG_HOME=data, XDG_STATE_HOME=data)
+               SFT_PAD_TEST_INI=fixture, XDG_DATA_HOME=data, XDG_CONFIG_HOME=data, XDG_STATE_HOME=data)
     viewer = subprocess.Popen([os.path.join(HERE, "raw-view"), "--net", "127.0.0.1", "--pad-test", "--software", "--seconds", str(TOTAL - 0.5)],
                               env=env, stdout=subprocess.DEVNULL, stderr=open(os.path.join(data, "log.txt"), "w"))
     ls.settimeout(10)
